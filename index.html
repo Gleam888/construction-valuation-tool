@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction Company Valuation</title>
+<meta name="description" content="Free 2-minute valuation tool for construction and trades owners. See an indicative value range, your adjusted EBITDA, and what's holding your number back. Built by Stephen Macculloch.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gregarious-pika-645c8d.netlify.app/">
+<meta property="og:title" content="What could your construction business be worth?">
+<meta property="og:description" content="A free 2-minute valuation tool for construction and trades owners. See your value range, adjusted EBITDA and what's holding the number back.">
+<meta property="og:image" content="https://gregarious-pika-645c8d.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Stephen Macculloch">
+<link rel="icon" href="stephen.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direction: near-black night, warm-white type, one electric-blue accent. Light comes from soft radial glows and a slow glass ring; everything else is quiet. Single dark theme by design. */
+:root{
+  --bg:#09090B;
+  --surface:#111114;
+  --surface-2:#17171B;
+  --line:rgba(243,239,231,.09);
+  --line-2:rgba(243,239,231,.16);
+  --text:#F3EFE7;
+  --muted:#A29D94;
+  --dim:#6F6B65;
+  --accent:#3D7BFF;
+  --accent-2:#7FA6FF;
+  --accent-glow:rgba(61,123,255,.22);
+  --good:#4CC38A;
+  --warn:#E8AE4F;
+  --drag:#F0705F;
+  --font-display:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --r:18px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.035em;line-height:1.02}
+p{margin:0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
+.lede{color:var(--muted);font-size:18px;max-width:58ch}
+.section{padding:120px 0;position:relative}
+.sec-head{display:grid;gap:16px;margin-bottom:48px;max-width:720px}
+.sec-head h2{font-size:clamp(36px,5vw,58px);font-weight:700}
+
+/* glow field */
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(10px)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(9,9,11,.72);backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;background:linear-gradient(140deg,#F3EFE7,#9DB6E8 55%,#3D7BFF);color:#09090B}
+.avatar{--sz:30px;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:calc(var(--sz)*.38);letter-spacing:-.02em;color:#09090B;background:linear-gradient(140deg,#F3EFE7,#9DB6E8 55%,#3D7BFF);box-shadow:0 0 0 1px rgba(243,239,231,.18)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.byline{display:flex;align-items:center;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.byline b{color:var(--text);font-weight:600}
+.me{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.me b{display:block;font-size:17px;font-weight:600}
+.me span{font-size:13.5px;color:var(--muted)}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+.nav-links{display:flex;gap:28px;font-size:14.5px;color:var(--muted)}
+.nav-links a{text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;border:1px solid transparent;padding:12px 20px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .18s ease,background .2s,border-color .2s,box-shadow .25s,color .2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 0 0 1px rgba(127,166,255,.35) inset,0 10px 30px -10px rgba(61,123,255,.75)}
+.btn-primary:hover{background:#4C87FF;transform:translateY(-1px);box-shadow:0 0 0 1px rgba(127,166,255,.5) inset,0 14px 36px -10px rgba(61,123,255,.9)}
+.btn-ghost{background:rgba(243,239,231,.03);border-color:var(--line-2);color:var(--text)}
+.btn-ghost:hover{background:rgba(243,239,231,.07);border-color:rgba(243,239,231,.28)}
+.btn-lg{padding:16px 26px;font-size:16.5px}
+.btn .arr{transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* hero */
+.hero{position:relative;padding:96px 0 110px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center;position:relative;z-index:2}
+.hero h1{font-size:clamp(46px,6.6vw,88px);font-weight:700;margin:20px 0 24px}
+.hero h1 span{color:var(--muted)}
+.hero .lede{margin-bottom:34px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:28px;display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.hero-note span{display:flex;align-items:center;gap:8px}
+.hero-note i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+/* sculpture */
+.sculpt{position:absolute;right:-140px;top:30px;width:620px;height:620px;z-index:0;opacity:.85;pointer-events:none}
+.sculpt .ring{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 200deg,#0d0f15,#3a4560 10%,#cfd8ea 20%,#F3EFE7 24%,#6f86b8 32%,#0e1220 45%,#2a3a66 55%,#9fb6e6 66%,#F3EFE7 70%,#3D7BFF 78%,#0d0f15 92%);
+  -webkit-mask:radial-gradient(circle,transparent 49%,#000 50%,#000 62%,transparent 63%);mask:radial-gradient(circle,transparent 49%,#000 50%,#000 62%,transparent 63%);
+  transform:rotateX(64deg) rotateZ(0deg);animation:spin 38s linear infinite;filter:saturate(.9)}
+.sculpt .ring.r2{inset:90px;transform:rotateX(64deg) rotateY(38deg);animation-duration:52s;animation-direction:reverse;opacity:.7}
+.sculpt .halo{position:absolute;inset:120px;border-radius:50%;background:radial-gradient(circle,rgba(61,123,255,.28),transparent 65%);filter:blur(30px)}
+.sculpt .sheen{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(243,239,231,.18),transparent 40%);mix-blend-mode:screen}
+@keyframes spin{to{transform:rotateX(64deg) rotateZ(360deg)}}
+.sculpt .ring.r2{animation-name:spin2}
+@keyframes spin2{to{transform:rotateX(64deg) rotateY(38deg) rotateZ(-360deg)}}
+
+/* glass card */
+.glass{position:relative;border-radius:22px;background:linear-gradient(180deg,rgba(23,23,27,.82),rgba(14,14,17,.86));border:1px solid var(--line-2);box-shadow:0 1px 0 rgba(243,239,231,.06) inset,0 40px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid}
+.tag.illus{color:var(--warn);border-color:rgba(232,174,79,.4);background:rgba(232,174,79,.07)}
+.tag.yours{color:var(--good);border-color:rgba(76,195,138,.45);background:rgba(76,195,138,.08)}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.preview{padding:24px}
+.pv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.pv-name{font-size:13.5px;color:var(--muted)}
+.pv-name b{display:block;color:var(--text);font-weight:600;font-size:15px}
+.pv-label{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pv-range{font-size:clamp(34px,4vw,48px);font-weight:700;letter-spacing:-.04em;margin:6px 0 14px}
+.rangebar{position:relative;height:8px;border-radius:4px;background:rgba(243,239,231,.07);margin-bottom:8px}
+.rangebar .fill{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,rgba(61,123,255,.35),var(--accent))}
+.rangebar .mid{position:absolute;top:-5px;width:2px;height:18px;border-radius:2px;background:var(--text);transform:translateX(-50%);box-shadow:0 0 12px rgba(243,239,231,.6)}
+.rb-labels{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11.5px;color:var(--dim)}
+.pv-chart{margin:22px 0 18px;border-top:1px solid var(--line);padding-top:18px}
+.pv-chart-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pv-chart-head span{font-size:13.5px;color:var(--muted)}
+.pv-chart-head b{font-family:var(--font-mono);font-weight:500;font-size:13px;color:var(--good)}
+.pv-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(243,239,231,.02)}
+.metric .k{font-size:12px;color:var(--muted)}
+.metric .v{font-family:var(--font-mono);font-size:19px;font-weight:500;margin-top:2px;letter-spacing:-.02em}
+.pv-foot{margin-top:16px;font-size:12px;color:var(--dim)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{padding:30px 28px 32px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),rgba(17,17,20,.4));transition:border-color .25s,transform .25s}
+.step:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.step .n{font-family:var(--font-mono);font-size:13px;color:var(--accent-2);display:flex;align-items:center;gap:10px;margin-bottom:46px}
+.step .n::after{content:"";flex:1;height:1px;background:var(--line)}
+.step h3{font-size:26px;font-weight:650;margin-bottom:10px;letter-spacing:-.03em}
+.step p{color:var(--muted);font-size:15.5px}
+
+/* factors */
+.factors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.factor{padding:26px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden;transition:border-color .25s,background .25s}
+.factor::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(61,123,255,.13),transparent 45%);opacity:0;transition:opacity .3s}
+.factor:hover{border-color:var(--line-2)}
+.factor:hover::before{opacity:1}
+.factor>*{position:relative}
+.factor .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line-2);background:rgba(243,239,231,.03);color:var(--accent-2);margin-bottom:22px}
+.factor .ic svg{width:20px;height:20px}
+.factor h3{font-size:21px;font-weight:650;letter-spacing:-.025em;margin-bottom:8px}
+.factor p{color:var(--muted);font-size:15px}
+.factor .scale{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-family:var(--font-mono);font-size:12px;color:var(--dim)}
+.factor .scale b{font-weight:500}
+.factor .scale .lo{color:var(--drag)}
+.factor .scale .hi{color:var(--good)}
+
+/* tool */
+.tool-wrap{display:grid;place-items:center}
+.tool{width:100%;max-width:820px;scroll-margin-top:90px}
+.tool-head{padding:22px 30px 0}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg{display:grid;gap:8px;font-size:12.5px;color:var(--dim);font-weight:500}
+.seg .bar{height:3px;border-radius:2px;background:rgba(243,239,231,.08);overflow:hidden}
+.seg .bar i{display:block;height:100%;width:0;background:var(--accent);box-shadow:0 0 12px var(--accent);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.seg.on{color:var(--text)}
+.seg.done{color:var(--accent-2)}
+.tool-meta{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.tool-meta b{color:var(--text);font-weight:600}
+.tool-meta .live{font-family:var(--font-mono);font-size:12.5px}
+.tool-meta .live em{font-style:normal;color:var(--text)}
+.stage{padding:34px 30px 30px;min-height:430px}
+.stage.anim{animation:stepIn .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes stepIn{from{opacity:.001;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.q-kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);margin-bottom:14px}
+.q{font-size:clamp(28px,3.6vw,40px);font-weight:650;margin-bottom:12px}
+.q-help{color:var(--muted);max-width:60ch;margin-bottom:28px}
+.start{text-align:left}
+.start .q{font-size:clamp(32px,4.4vw,48px)}
+.start-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 30px}
+.start-list div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
+.start-list b{display:block;color:var(--text);font-weight:600;font-size:15px}
+
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:rgba(243,239,231,.02);border:1px solid var(--line-2);border-radius:16px;padding:17px 18px;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.opt:hover{border-color:rgba(127,166,255,.55);background:rgba(61,123,255,.05)}
+.opt .key{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line-2);display:grid;place-items:center;font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+.opt .txt{flex:1}
+.opt .txt b{display:block;font-weight:600;font-size:16.5px}
+.opt .txt span{font-size:14px;color:var(--muted)}
+.opt .tick{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
+.opt[aria-checked="true"]{border-color:var(--accent);background:rgba(61,123,255,.1);box-shadow:0 0 0 1px var(--accent) inset}
+.opt[aria-checked="true"] .key{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt[aria-checked="true"] .tick{background:var(--accent);border-color:var(--accent)}
+.opt .tick svg{opacity:0}
+.opt[aria-checked="true"] .tick svg{opacity:1}
+
+.search{position:relative;margin-bottom:14px}
+.search input{width:100%;border:1px solid var(--line-2);border-radius:14px;padding:14px 16px 14px 44px;background:rgba(243,239,231,.03);font-size:16px}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.trades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trade{text-align:left;background:rgba(243,239,231,.02);border:1px solid var(--line-2);border-radius:14px;padding:13px 14px;cursor:pointer;transition:border-color .2s,background .2s;min-height:68px}
+.trade:hover{border-color:rgba(127,166,255,.55);background:rgba(61,123,255,.05)}
+.trade b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.trade span{font-size:13px;color:var(--muted)}
+.trade[aria-checked="true"]{border-color:var(--accent);background:rgba(61,123,255,.1);box-shadow:0 0 0 1px var(--accent) inset}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+
+.money{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:18px;background:rgba(243,239,231,.025);transition:border-color .2s,box-shadow .2s;max-width:520px}
+.money:focus-within{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-glow)}
+.money .cur{padding:0 4px 0 22px;font-family:var(--font-mono);color:var(--dim);font-size:28px}
+.money input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:20px 20px 20px 6px;font-family:var(--font-mono);font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.money input::placeholder{color:#4a4743}
+.money.sm{max-width:none;border-radius:14px}
+.money.sm .cur{font-size:16px;padding-left:14px}
+.money.sm input{font-size:18px;padding:13px 14px 13px 4px}
+.under{margin-top:12px;min-height:22px;font-size:14px;color:var(--muted);font-family:var(--font-mono)}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:14.5px;margin-top:14px;max-width:600px;border:1px solid}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px}
+.note.warn{color:#F3D39A;background:rgba(232,174,79,.08);border-color:rgba(232,174,79,.3)}
+.note.err{color:#F7B1A6;background:rgba(240,112,95,.08);border-color:rgba(240,112,95,.35)}
+.note.info{color:#BFD1FF;background:rgba(61,123,255,.08);border-color:rgba(61,123,255,.3)}
+
+.adds{display:grid}
+.add{display:grid;grid-template-columns:1fr 230px;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.add:last-child{border-bottom:0}
+.add label{font-weight:600;display:flex;align-items:center;gap:10px}
+.add label i{width:8px;height:8px;border-radius:2px;flex:none}
+.add small{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:2px}
+.bridge{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(243,239,231,.02)}
+.bridge-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bridge-row .t{font-size:13.5px;color:var(--muted)}
+.bridge-row .v{font-family:var(--font-mono);font-size:30px;font-weight:500;letter-spacing:-.03em}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(243,239,231,.07);margin:14px 0 10px;gap:2px}
+.stack i{display:block;height:100%;transition:width .35s ease}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:8px;height:8px;border-radius:2px}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields .wide{grid-column:1/-1}
+.field label{display:block;font-weight:500;font-size:14px;margin-bottom:7px;color:var(--muted)}
+.field input,.field select{width:100%;border:1px solid var(--line-2);border-radius:14px;padding:14px 15px;background:rgba(243,239,231,.03);font-size:16px}
+.field select option{background:#17171B}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+.field.bad input{border-color:var(--drag)}
+.field .msg{font-size:13px;color:var(--drag);margin-top:6px}
+.locked{border:1px dashed var(--line-2);border-radius:16px;padding:18px 20px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.locked .blur{font-size:34px;font-weight:700;letter-spacing:-.04em;filter:blur(10px);user-select:none}
+.locked span{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin-top:18px}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px;flex-wrap:wrap}
+.actions .hint{font-size:13px;color:var(--dim)}
+.kbd{font-family:var(--font-mono);font-size:11px;border:1px solid var(--line-2);border-radius:5px;padding:1px 6px;color:var(--muted)}
+
+/* results dashboard */
+.dash{padding:30px}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.dash-sub{color:var(--muted);font-size:14.5px}
+.dash-range{font-size:clamp(46px,7.4vw,96px);font-weight:700;letter-spacing:-.05em;line-height:1;margin:18px 0 10px;background:linear-gradient(180deg,#F3EFE7 30%,#A9B9DA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dash-expl{color:var(--muted);max-width:64ch}
+.dash .rangebar{height:10px;margin:28px 0 10px}
+.dash .rangebar .mid{height:22px;top:-6px}
+.ticks{position:relative;height:18px;font-family:var(--font-mono);font-size:11.5px;color:var(--dim)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(243,239,231,.02)}
+.kpi .k{font-size:13px;color:var(--muted)}
+.kpi .v{font-family:var(--font-mono);font-size:24px;font-weight:500;letter-spacing:-.03em;margin-top:4px}
+.kpi .s{font-size:12.5px;color:var(--dim);margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.panel{border:1px solid var(--line);border-radius:18px;padding:22px;background:rgba(243,239,231,.015)}
+.panel h3{font-size:20px;font-weight:650;letter-spacing:-.02em;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.drow{display:grid;grid-template-columns:150px 1fr 58px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.drow:last-child{border-bottom:0}
+.drow b{font-weight:600;display:block}
+.drow small{color:var(--muted);font-size:12.5px;display:block;line-height:1.3}
+.dv{position:relative;height:8px;background:rgba(243,239,231,.05);border-radius:4px}
+.dv::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line-2)}
+.dv i{position:absolute;top:0;height:8px;border-radius:4px}
+.drow .x{font-family:var(--font-mono);font-size:13px;text-align:right}
+.assume{display:grid;gap:0}
+.assume div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.assume div:last-child{border-bottom:0}
+.assume span{color:var(--muted)}
+.assume b{font-family:var(--font-mono);font-weight:500;text-align:right}
+.opp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:rgba(243,239,231,.02);transition:border-color .2s}
+.opp:hover{border-color:var(--line-2)}
+.opp .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.opp .h b{font-weight:600}
+.opp .h span{font-family:var(--font-mono);font-size:13.5px;color:var(--good);white-space:nowrap}
+.opp p{margin-top:6px;font-size:14px;color:var(--muted)}
+.uplift{margin-top:18px}
+.uplift .row{display:grid;grid-template-columns:110px 1fr 74px;gap:12px;align-items:center;font-size:13.5px;margin-bottom:10px}
+.uplift .row span{color:var(--muted)}
+.uplift .bar{height:26px;border-radius:7px;background:rgba(243,239,231,.05);overflow:hidden}
+.uplift .bar i{display:block;height:100%;border-radius:7px}
+.uplift .row b{font-family:var(--font-mono);font-weight:500;text-align:right}
+.dash-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.refine{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:20px}
+.disclaimer{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);max-width:90ch}
+
+/* cta */
+.cta{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line-2);padding:72px 56px;background:radial-gradient(700px 300px at 15% 0%,rgba(61,123,255,.22),transparent 60%),radial-gradient(500px 280px at 100% 100%,rgba(243,239,231,.07),transparent 60%),var(--surface);display:grid;grid-template-columns:1.4fr auto;gap:40px;align-items:center}
+.cta h2{font-size:clamp(34px,4.6vw,56px);font-weight:700;margin:14px 0 14px}
+.cta p{color:var(--muted);font-size:17px;max-width:54ch}
+.cta-side{display:grid;gap:10px;justify-items:start}
+.cta-side small{color:var(--dim);font-size:13px}
+
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--dim);font-size:13px}
+.foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer p{max-width:70ch}
+
+/* reveal: elements stay visible; below-fold ones get a short rise when scrolled in */
+.reveal.pending{opacity:.25;transform:translateY(18px)}
+.reveal{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+
+@media (max-width:980px){
+  .nav-links{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .sculpt{right:-260px;top:-60px;opacity:.5}
+  .steps,.factors{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .cta{grid-template-columns:1fr;padding:48px 32px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .section{padding:84px 0}
+  .hero{padding:56px 0 72px}
+  .logo small{display:none}
+  .logo{font-size:14.5px;white-space:nowrap}
+  .logo .avatar{--sz:28px}
+  .nav .btn{padding:10px 14px;font-size:14px}
+  .steps,.factors{grid-template-columns:1fr}
+  .pv-metrics{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .metric{padding:10px}
+  .metric .v{font-size:15px}
+  .tool-head{padding:18px 18px 0}
+  .seg{font-size:10.5px}
+  .stage{padding:26px 18px 22px;min-height:0}
+  .start-list{grid-template-columns:1fr}
+  .trades{grid-template-columns:1fr 1fr}
+  .money .cur{font-size:22px;padding-left:16px}
+  .money input{font-size:26px;padding:16px 14px 16px 4px}
+  .add{grid-template-columns:1fr;gap:10px}
+  .fields{grid-template-columns:1fr}
+  .dash{padding:22px 18px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .drow{grid-template-columns:104px 1fr 50px;gap:10px}
+  .refine{grid-template-columns:1fr}
+  .actions .hint{display:none}
+  .cta{padding:40px 22px;border-radius:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal.pending{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" data-scroll="top"><span class="avatar" data-avatar></span><span>Stephen Macculloch<small>M&amp;A advisor · Construction</small></span></a>
+    <div class="nav-links">
+      <a href="#how" data-scroll="how">How it works</a>
+      <a href="#factors" data-scroll="factors">What drives value</a>
+      <a href="#results" data-scroll="results">Results</a>
+      <a href="#advisor" data-scroll="advisor">About me</a>
+    </div>
+    <button class="btn btn-primary" type="button" data-start>Start your valuation <span class="arr">→</span></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow" style="width:900px;height:900px;left:-360px;top:-420px;background:radial-gradient(circle,rgba(61,123,255,.16),transparent 60%)"></div>
+  <div class="glow" style="width:700px;height:700px;right:-200px;bottom:-420px;background:radial-gradient(circle,rgba(243,239,231,.06),transparent 60%)"></div>
+  <div class="sculpt" aria-hidden="true"><div class="halo"></div><div class="ring"></div><div class="ring r2"></div><div class="sheen"></div></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">For construction &amp; trades owners</div>
+      <h1>Understand what your business <span>could be worth.</span></h1>
+      <p class="lede">Answer 11 plain-language questions. See an indicative value range, your earnings the way a buyer reads them, and what's holding the number back.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" type="button" data-start>Start your valuation <span class="arr">→</span></button>
+        <a class="btn btn-ghost btn-lg" href="#results" data-scroll="results">See a sample result</a>
+      </div>
+      <div class="hero-note"><span><i></i>About 2 minutes</span><span><i></i>Free</span><span><i></i>Confidential, never shared or sold</span></div>
+      <div class="byline"><span class="avatar" data-avatar style="--sz:40px"></span><span>Built by <b>Stephen Macculloch</b>, M&amp;A advisor focused on construction and the trades</span></div>
+    </div>
+    <div class="glass preview" id="preview" aria-label="Illustrative valuation preview"></div>
+  </div>
+</header>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow">How it works</div><h2>Three steps. No spreadsheets.</h2><p class="lede">Have last year's financial statements nearby. Best estimates are fine everywhere else.</p></div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">01</div><h3>Tell us your trade</h3><p>Buyers price a service-led HVAC shop very differently from a bid-driven general contractor. Your trade sets the starting point.</p></div>
+      <div class="step reveal"><div class="n">02</div><h3>Enter last year's numbers</h3><p>Revenue, pre-tax income, and the costs a new owner wouldn't carry. We turn that into adjusted EBITDA, the figure buyers pay for.</p></div>
+      <div class="step reveal"><div class="n">03</div><h3>Answer six quick questions</h3><p>Track record, growth, repeat work, backlog, how much runs through you, and your team. Each one moves the range.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="factors" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow">What drives value</div><h2>Two companies with the same profit can sell for very different prices.</h2><p class="lede">Buyers pay a multiple of adjusted earnings. These are the things that push that multiple up or down in construction.</p></div>
+    <div class="factors" id="factorGrid"></div>
+  </div>
+</section>
+
+<section class="section" id="valuation" style="padding-top:40px">
+  <div class="glow" style="width:900px;height:600px;left:50%;top:0;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(61,123,255,.12),transparent 62%)"></div>
+  <div class="wrap tool-wrap">
+    <div class="sec-head reveal" style="text-align:center;justify-items:center;margin-inline:auto"><div class="eyebrow">Your valuation</div><h2>One question at a time.</h2></div>
+    <section class="glass tool" id="tool" aria-live="polite">
+      <div class="tool-head" id="toolHead"></div>
+      <div class="stage" id="stage"></div>
+    </section>
+  </div>
+</section>
+
+<section class="section" id="results" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow" id="resEyebrow">Results dashboard</div><h2 id="resTitle">A clear range, and what moves it.</h2><p class="lede" id="resLede">Below is an illustrative example. Complete the questionnaire and it's replaced by your own estimate.</p></div>
+    <div class="glass dash" id="dash"></div>
+  </div>
+</section>
+
+<section class="section" id="advisor" style="padding-top:40px">
+  <div class="wrap">
+    <div class="cta reveal">
+      <div>
+        <div class="me"><span class="avatar" data-avatar style="--sz:64px"></span><div><b>Stephen Macculloch</b><span>M&amp;A advisor · Construction &amp; trades · Toronto</span></div></div>
+        <h2>Want to talk through your number?</h2>
+        <p>I work with owners of construction and trades businesses on what drives value and how to get ready for a sale. Book 20 minutes and we'll walk through your add-backs, what's moving your multiple, and which fix is worth doing first.</p>
+      </div>
+      <div class="cta-side">
+        <a class="btn btn-primary btn-lg" href="#" data-book target="_blank" rel="noopener">Book a call with me <span class="arr">→</span></a>
+        <a class="btn btn-ghost btn-lg" href="https://www.linkedin.com/in/stephen-macculloch-412197200" target="_blank" rel="noopener">Connect on LinkedIn <span class="arr">→</span></a>
+        <small>No obligation. Confidential.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<form name="valuation-lead" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="first_name"><input name="company"><input name="email"><input name="phone"><input name="sell_timeline"><input name="email_ok"><input name="trade"><input name="revenue"><input name="pretax_income"><input name="addbacks_total"><input name="adjusted_ebitda"><input name="range_low"><input name="range_high"><input name="multiple"><input name="years_operating"><input name="revenue_trend"><input name="recurring_revenue"><input name="backlog"><input name="owner_dependence"><input name="largest_customer"><input name="management"><input name="submitted_at"></form>
+<footer>
+  <div class="wrap foot-in">
+    <p>This tool gives an indicative opinion, not a formal valuation. Results depend on the answers given and on illustrative multiples by trade; final value depends on working capital, equipment, debt and deal terms. The multiples used are general illustrative ranges, not data from specific transactions.</p>
+    <p>Designed and built by Stephen Macculloch · Toronto</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Model (prototype multiples) ---------- */
+const TRADES=[
+ ["hvac","HVAC & mechanical service","Service & maintenance-led",5.0,7.0],
+ ["mechcon","Mechanical contracting","New build, bid work",3.5,5.0],
+ ["elec","Electrical","Contracting",4.0,5.5],
+ ["plumb","Plumbing","Service or contracting",4.0,5.5],
+ ["fire","Fire protection","Life safety",5.5,7.5],
+ ["roof","Roofing","Commercial or residential",3.5,5.0],
+ ["envelope","Building envelope","Glazing, cladding",3.5,5.0],
+ ["gc","General contractor","GC / construction mgmt",3.0,4.5],
+ ["resi","Residential builder","New homes, renovation",2.5,4.0],
+ ["civil","Civil & heavy","Road building",3.5,5.0],
+ ["site","Site work","Excavation, underground",3.5,5.0],
+ ["concrete","Concrete","Forming, foundations",3.0,4.5],
+ ["finish","Interior finishing","Drywall, paint, flooring",3.0,4.5],
+ ["env","Environmental","Restoration, abatement",4.0,5.5],
+ ["land","Landscaping","Snow, grounds",3.5,5.0],
+ ["eng","Engineering","Design, inspection",5.0,7.0],
+ ["rental","Equipment rental","Rental & supply",4.0,6.0],
+ ["other","Other specialty trade","Something not listed",3.5,5.0]
+];
+const tradeOf=id=>TRADES.find(t=>t[0]===id);
+
+const Q={
+ years:{kicker:"The business",short:"Track record",title:"How long has the company been operating?",help:"Track record tells a buyer the business has made it through a cycle or two.",
+  opts:[["lt5","Under 5 years","",-0.5],["5to10","5–10 years","",-0.2],["10to20","10–20 years","",0],["20p","20+ years","Through more than one downturn",0.2]],
+  fix:"Document how the business handled 2020 and the rate shock. Buyers want proof it survives a downturn."},
+ trend:{kicker:"Value drivers",short:"Revenue trend",title:"How has revenue trended over the last three years?",help:"Buyers look at direction as much as size.",
+  opts:[["down","Declining","",-0.75],["flat","Roughly flat","",-0.25],["g10","Growing up to 10% a year","",0.1],["g10p","Growing more than 10% a year","",0.4]],
+  fix:"Pair the top line with your pipeline and margin story so a buyer sees where growth comes from."},
+ recurring:{kicker:"Value drivers",short:"Recurring revenue",title:"What share of revenue is recurring or repeat?",help:"Service and maintenance agreements, MSAs, standing-offer contracts and repeat customers who don't go to tender.",
+  opts:[["lt10","Under 10%","Mostly one-off bid work",-0.4],["10to25","10–25%","",-0.1],["25to50","25–50%","",0.2],["50p","More than 50%","Service-led, contract-backed",0.6]],
+  fix:"Package service agreements and MSAs. Contracted repeat work is the fastest lever on the multiple."},
+ backlog:{kicker:"Value drivers",short:"Backlog",title:"How much signed backlog do you have today?",help:"Contracted work not yet billed, in months of revenue.",
+  opts:[["lt3","Less than 3 months","",-0.4],["3to6","3–6 months","",0],["6to12","6–12 months","",0.2],["12p","12+ months","",0.4]],
+  fix:"Build signed work 6+ months out. Visibility de-risks a buyer's first year."},
+ owner:{kicker:"Value drivers",short:"Owner dependence",title:"If you stepped away for three months, what would happen?",help:"Be honest. This is the single biggest value lever in owner-led construction companies.",
+  opts:[["stall","It would stall","I estimate, sell, and run the jobs",-1.0],["struggle","It would struggle","Customers and key decisions still come to me",-0.5],["calls","It would run, with a few calls to me","",0],["fine","It would run fine","The team runs day-to-day already",0.4]],
+  fix:"Move estimating, sales and job oversight to the team. Nothing else is worth as much."},
+ conc:{kicker:"Value drivers",short:"Customer concentration",title:"How much of revenue comes from your largest customer?",help:"Buyers discount a book of business that one GC or owner could take away.",
+  opts:[["gt40","More than 40%","",-0.75],["25to40","25–40%","",-0.35],["10to25","10–25%","",0],["lt10","Under 10%","",0.15]],
+  fix:"Get your largest account under 25% of revenue to remove a common buyer discount."},
+ mgmt:{kicker:"Value drivers",short:"Management depth",title:"What does your management team look like below you?",help:"Who would a buyer be inheriting on day one?",
+  opts:[["none","There isn't one yet","",-0.6],["one","One key person","e.g. a GM or senior PM",-0.25],["partial","A partial team","Ops and estimating covered, finance thin",0],["full","A complete team with tenure","Ops, estimating, finance, safety",0.4]],
+  fix:"Put a GM or operations lead with tenure in place so a buyer can underwrite continuity."}
+};
+const DRIVERS=["years","trend","recurring","backlog","owner","conc","mgmt"];
+const ADDS=[
+ ["owner","Owner pay above a market wage","What you pay yourself (and family) beyond what a hired GM would cost."],
+ ["personal","Personal expenses run through the company","Vehicles, travel, memberships, family on payroll who don't work in the business."],
+ ["onetime","One-time or non-recurring costs","A lawsuit, a bad-debt write-off, a one-off project loss, a move."],
+ ["interest","Interest expense","Debt is usually paid off at closing, so interest is added back."],
+ ["da","Depreciation & amortization","From your income statement or CCA schedule."]
+];
+const ADD_COLORS=["#3D7BFF","#6E9BFF","#A9C1FF","#E8AE4F","#C9C2B6"];
+const STEPS=["intro","trade","years","revenue","income","adds","trend","recurring","backlog","owner","conc","mgmt","gate"];
+const QKEYS=["trade","years","revenue","income","adds","trend","recurring","backlog","owner","conc","mgmt"];
+const SECTIONS=[["Business",["trade","years"]],["Numbers",["revenue","income","adds"]],["Value drivers",["trend","recurring","backlog","owner","conc","mgmt"]],["Your range",["gate"]]];
+
+const SAMPLE={trade:"hvac",company:"Example Mechanical Ltd.",revenue:9600000,income:980000,adds:{owner:210000,personal:85000,onetime:0,interest:45000,da:100000},
+  a:{years:"20p",trend:"g10",recurring:"50p",backlog:"3to6",owner:"struggle",conc:"10to25",mgmt:"one"},history:[920e3,1050e3,1180e3,1310e3,1420e3],years:["2021","2022","2023","2024","2025"]};
+
+function fresh(){return{step:0,trade:null,revenue:null,income:null,adds:{owner:null,personal:null,onetime:null,interest:null,da:null},a:{},lead:{first:"",company:"",email:"",phone:"",timeline:"",consent:false},tradeFilter:"",done:false,refined:false};}
+let S=fresh();
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot){try{hot.snapshot(()=>JSON.parse(JSON.stringify(S)));}catch(e){}}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+function parseMoney(str){if(str==null)return null;const neg=/^\s*[-−(]/.test(str);const d=String(str).replace(/[^0-9]/g,"");if(!d)return null;const n=parseInt(d,10);return neg?-n:n;}
+function withCommas(n){if(n==null)return"";return (n<0?"-":"")+Math.abs(n).toLocaleString("en-CA");}
+function short(n){if(n==null||isNaN(n))return"—";const s=n<0?"−":"";const a=Math.abs(n);
+  if(a>=1e6){const v=a/1e6;return s+"$"+(v>=10?v.toFixed(1):v.toFixed(2)).replace(/\.?0+$/,"")+"M";}
+  if(a>=1e3)return s+"$"+Math.round(a/1e3)+"K";return s+"$"+Math.round(a);}
+function m1(n){const a=Math.abs(n);if(a>=1e6)return "$"+(a/1e6).toFixed(1)+"M";return short(n);}
+const addTotal=st=>Object.values(st.adds).reduce((t,v)=>t+(v||0),0);
+const ebitda=st=>st.income==null?null:st.income+addTotal(st);
+const ansOf=(st,k)=>{const id=st.a[k];return id?Q[k].opts.find(o=>o[0]===id):null;};
+function sizeAdj(e){if(e<500e3)return -1.0;if(e<1e6)return -0.5;if(e<3e6)return 0;if(e<5e6)return 0.5;return 1.0;}
+function sizeLabel(e){if(e<500e3)return"Under $500K EBITDA";if(e<1e6)return"$500K–$1M EBITDA";if(e<3e6)return"$1M–$3M EBITDA";if(e<5e6)return"$3M–$5M EBITDA";return"$5M+ EBITDA";}
+/* Valuation rules (Stephen): owner-operated base 3–4x. Higher only when ALL of:
+   proper management (complete team), revenue over $5.5M, adjusted EBITDA margin 15%+. */
+const BASE=[3.0,4.0], FLOOR=[2.0,2.5], CAP=7.0;
+const GATE={rev:5.5e6,margin:0.15,mgmt:"full"};
+const DRAG={years:{lt5:-.5,"5to10":-.25},trend:{down:-.5},recurring:{lt10:-.25},backlog:{lt3:-.25},conc:{gt40:-.5,"25to40":-.25}};
+const PREM={years:{"20p":.25},trend:{g10:.25,g10p:.5},recurring:{"25to50":.25,"50p":.5},backlog:{"6to12":.25,"12p":.5},owner:{calls:.25,fine:.5},conc:{lt10:.25},mgmt:{full:.5}};
+function gateOf(st,e){const margin=st.revenue?e/st.revenue:0;return{mgmt:st.a.mgmt===GATE.mgmt,rev:(st.revenue||0)>GATE.rev,margin:margin>=GATE.margin,marginVal:margin};}
+function multiples(st,e,forcePremium,noDrags){
+  const g=gateOf(st,e);const premium=forcePremium||(g.mgmt&&g.rev&&g.margin);
+  let drag=0,prem=0;const parts=DRIVERS.map(k=>{const id=st.a[k];const d=noDrags?0:((DRAG[k]||{})[id]||0);const pr=((PREM[k]||{})[id]||0);drag+=d;if(premium)prem+=pr;
+    return{k,v:d+(premium?pr:0),locked:!premium&&pr>0?pr:0,ans:id?ansOf(st,k)[1]:"Not answered"};});
+  const sz=noDrags?0:(e<500e3?-0.5:0), szp=e>=3e6?0.5:0; drag+=sz; if(premium)prem+=szp;
+  const adj=drag+prem;
+  const lo=Math.min(CAP-1,Math.max(FLOOR[0],BASE[0]+adj)),hi=Math.min(CAP,Math.max(FLOOR[1],BASE[1]+adj));
+  return{lo,hi,adj,drag,prem,premium,g,parts,sz:sz+(premium?szp:0),szLocked:!premium&&szp?szp:0};
+}
+function valuation(st){
+  const e=ebitda(st),t=tradeOf(st.trade);if(e==null||!t)return null;
+  const m=multiples(st,e,false,false),fx=multiples(st,e,false,true),pm=multiples(st,e,true,true);
+  const mid=x=>e*(x.lo+x.hi)/2;
+  return{e,t,...m,low:e*m.lo,high:e*m.hi,mid:mid(m),fixedMid:mid(fx),premMid:mid(pm)};
+}
+const ICON={
+ check:'<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 10.5l4 4 8-9"/></svg>',
+ lock:'<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>',
+ warn:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.5"/></svg>',
+ info:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6v.5"/></svg>',
+ search:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg>'
+};
+const note=(k,t)=>`<div class="note ${k}">${k==="info"?ICON.info:ICON.warn}<span>${t}</span></div>`;
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scrollToId(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});}
+
+/* ---------- Hero preview (illustrative) ---------- */
+function areaChart(vals,labels,w,h){
+  const pad={l:4,r:4,t:10,b:22};const max=Math.max(...vals)*1.12,min=0;
+  const x=i=>pad.l+i*(w-pad.l-pad.r)/(vals.length-1);const y=v=>pad.t+(1-(v-min)/(max-min))*(h-pad.t-pad.b);
+  const pts=vals.map((v,i)=>[x(i),y(v)]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=line+` L${x(vals.length-1)} ${h-pad.b} L${x(0)} ${h-pad.b} Z`;
+  const grid=[.25,.5,.75].map(f=>{const yy=pad.t+f*(h-pad.t-pad.b);return `<line x1="0" x2="${w}" y1="${yy}" y2="${yy}" stroke="rgba(243,239,231,.06)"/>`;}).join("");
+  const last=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Adjusted EBITDA by year, illustrative: ${vals.map((v,i)=>labels[i]+" "+short(v)).join(", ")}">
+   <defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3D7BFF" stop-opacity=".38"/><stop offset="1" stop-color="#3D7BFF" stop-opacity="0"/></linearGradient></defs>
+   ${grid}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#7FA6FF" stroke-width="2" stroke-linejoin="round"/>
+   ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#09090B" stroke="#7FA6FF" stroke-width="1.5"/>`).join("")}
+   <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#3D7BFF" stroke="#F3EFE7" stroke-width="1.5"/>
+   <text x="${last[0]-8}" y="${last[1]-10}" text-anchor="end" fill="#F3EFE7" font-family="Geist Mono,monospace" font-size="11">${short(vals[vals.length-1])}</text>
+   ${labels.map((l,i)=>`<text x="${x(i)}" y="${h-5}" text-anchor="${i===0?"start":i===labels.length-1?"end":"middle"}" fill="#6F6B65" font-family="Geist Mono,monospace" font-size="10.5">${l}</text>`).join("")}
+  </svg>`;
+}
+function renderPreview(){
+  const v=valuation(SAMPLE);const lo=v.low*0.82,hi=v.high*1.1,p=x=>((x-lo)/(hi-lo)*100).toFixed(1);
+  const growth=Math.round((Math.pow(SAMPLE.history[4]/SAMPLE.history[0],1/4)-1)*100);
+  $("#preview").innerHTML=`
+   <div class="pv-top"><div class="pv-name"><b>${esc(SAMPLE.company)}</b>HVAC &amp; mechanical service · Ontario</div><span class="tag illus"><i></i>Illustrative</span></div>
+   <div class="pv-label">Indicative enterprise value</div>
+   <div class="pv-range">${m1(v.low)} – ${m1(v.high)}</div>
+   <div class="rangebar"><div class="fill" style="left:${p(v.low)}%;width:${(p(v.high)-p(v.low)).toFixed(1)}%"></div><div class="mid" style="left:${p(v.mid)}%"></div></div>
+   <div class="rb-labels"><span>Low ${m1(v.low)}</span><span>Midpoint ${m1(v.mid)}</span><span>High ${m1(v.high)}</span></div>
+   <div class="pv-chart"><div class="pv-chart-head"><span>Adjusted EBITDA, last 5 years</span><b>+${growth}% a year</b></div>${areaChart(SAMPLE.history,SAMPLE.years,440,130)}</div>
+   <div class="pv-metrics">
+    <div class="metric"><div class="k">Adj. EBITDA</div><div class="v">${short(v.e)}</div></div>
+    <div class="metric"><div class="k">Multiple</div><div class="v">${v.lo.toFixed(1)}–${v.hi.toFixed(1)}x</div></div>
+    <div class="metric"><div class="k">Recurring</div><div class="v">50%+</div></div>
+   </div>
+   <div class="pv-foot">Example company with made-up figures, shown to illustrate the output.</div>`;
+}
+
+/* ---------- Factor cards ---------- */
+const FACTOR_IC={
+ owner:'<path d="M10 10a3 3 0 100-6 3 3 0 000 6zM4 17c0-3 2.7-5 6-5s6 2 6 5"/>',
+ recurring:'<path d="M15.5 8A6 6 0 004.6 6.5M4.5 12A6 6 0 0015.4 13.5"/><path d="M4 3v3.5h3.5M16 17v-3.5h-3.5"/>',
+ backlog:'<rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 2.5v4M13 2.5v4"/>',
+ conc:'<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5V10l5 4"/>',
+ mgmt:'<path d="M3 16.5h14M5 16.5V10M10 16.5V6M15 16.5v-4"/>',
+ trend:'<path d="M3 14l4.5-4.5 3 3L17 6"/><path d="M12.5 6H17v4.5"/>'
+};
+function renderFactors(){
+  const items=[
+   ["owner","How much runs through you","If the owner estimates, sells and runs the jobs, a buyer is buying a job, not a company. This is the biggest swing factor.","Stalls without you","Runs without you"],
+   ["recurring","Recurring and repeat work","Service agreements, MSAs and repeat clients are worth more than one-off bid work, because a buyer can count on them.","Mostly bid work","50%+ recurring"],
+   ["backlog","Signed backlog","Contracted work not yet billed shows a buyer what the first year looks like after they take over.","Under 3 months","12+ months"],
+   ["conc","Customer concentration","When one GC or owner is a big share of revenue, a buyer prices in the risk of losing them.","One client over 40%","None over 10%"],
+   ["mgmt","Management depth","Owner-operated companies sell at 3–4x. A complete team, with revenue over $5.5M and a 15%+ margin, is what unlocks a higher multiple.","Owner-operated: 3–4x","Managed: higher"],
+   ["trend","Size and growth","Bigger, growing companies draw more buyers. Each step up in earnings opens a deeper pool and a higher multiple.","Declining, small","Growing, $3M+ EBITDA"]
+  ];
+  $("#factorGrid").innerHTML=items.map(f=>`<article class="factor reveal"><div class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FACTOR_IC[f[0]]}</svg></div><h3>${f[1]}</h3><p>${f[2]}</p><div class="scale"><b class="lo">↓ ${f[3]}</b><b class="hi">↑ ${f[4]}</b></div></article>`).join("");
+  document.querySelectorAll(".factor").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");}));
+}
+
+/* ---------- Questionnaire ---------- */
+function renderHead(){
+  const key=STEPS[S.step],h=$("#toolHead");
+  if(key==="intro"){h.innerHTML="";return;}
+  const qi=QKEYS.indexOf(key);const e=ebitda(S);
+  h.innerHTML=`<div class="prog">${SECTIONS.map(([n,keys])=>{const idx=keys.indexOf(key);const doneAll=keys.every(k=>STEPS.indexOf(k)<S.step);
+    const pct=doneAll?100:idx>=0?Math.round((idx+.5)/keys.length*100):0;return `<div class="seg ${doneAll?"done":idx>=0?"on":""}"><div class="bar"><i style="width:${pct}%"></i></div>${n}</div>`;}).join("")}</div>
+   <div class="tool-meta"><span>${qi>=0?`Question <b>${qi+1}</b> of 11`:"<b>Last step</b>"}</span><span class="live">Adjusted EBITDA <em>${e==null?"—":short(e)}</em></span></div>`;
+}
+function actions(o){o=o||{};return `<div class="actions"><button class="btn btn-ghost" type="button" data-act="back">← Back</button><div style="display:flex;gap:14px;align-items:center">${o.hint?`<span class="hint">${o.hint}</span>`:""}<button class="btn btn-primary" type="button" data-act="next">${o.label||"Continue"} <span class="arr">→</span></button></div></div>`;}
+
+const R={};
+R.intro=()=>`<div class="start"><div class="q-kicker">About 2 minutes · 11 questions</div><h2 class="q">Ready when you are.</h2><p class="q-help">You'll need last year's revenue and pre-tax income. Everything else is a quick multiple-choice answer.</p>
+ <div class="start-list"><div><b>Value range</b>Low, midpoint and high</div><div><b>Adjusted EBITDA</b>Earnings as a buyer sees them</div><div><b>What to improve</b>Ranked by dollar impact</div></div>
+ <button class="btn btn-primary btn-lg" type="button" data-act="next" data-autofocus>Begin <span class="arr">→</span></button></div>`;
+R.trade=()=>{const f=S.tradeFilter.trim().toLowerCase();const list=TRADES.filter(t=>!f||(t[1]+" "+t[2]).toLowerCase().includes(f));
+ return `<div class="q-kicker">The business</div><h2 class="q">What does your company mainly do?</h2><p class="q-help">Pick the closest fit. Your trade sets the starting multiple.</p>
+ <div class="search">${ICON.search}<input id="tradeSearch" type="search" placeholder="Search, e.g. roofing" value="${esc(S.tradeFilter)}" aria-label="Search trades" autocomplete="off"></div>
+ <div class="trades" role="radiogroup" aria-label="Trade">${list.map(t=>`<button type="button" class="trade" role="radio" aria-checked="${S.trade===t[0]}" data-trade="${t[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></button>`).join("")||`<div class="empty">No match. Try "Other specialty trade".</div>`}</div>
+ <div id="err"></div>${actions()}`;};
+function radioStep(k){const q=Q[k];return()=>`<div class="q-kicker">${q.kicker}</div><h2 class="q">${esc(q.title)}</h2><p class="q-help">${esc(q.help)}</p>
+ <div class="opts" role="radiogroup" aria-label="${esc(q.title)}">${q.opts.map((o,i)=>`<button type="button" class="opt" role="radio" aria-checked="${S.a[k]===o[0]}" data-q="${k}" data-v="${o[0]}" ${i===0?"data-autofocus":""}><span class="key">${i+1}</span><span class="txt"><b>${esc(o[1])}</b>${o[2]?`<span>${esc(o[2])}</span>`:""}</span><span class="tick">${ICON.check}</span></button>`).join("")}</div>
+ <div id="err"></div>${actions({hint:'Press <span class="kbd">1</span>–<span class="kbd">4</span>'})}`;}
+DRIVERS.forEach(k=>R[k]=radioStep(k));
+R.revenue=()=>`<div class="q-kicker">The numbers</div><h2 class="q">What was revenue last fiscal year?</h2><p class="q-help">From your most recent year-end statements. A round number is fine.</p>
+ <div class="money"><span class="cur">$</span><input id="money" inputmode="numeric" autocomplete="off" placeholder="8,500,000" value="${withCommas(S.revenue)}" aria-label="Revenue last fiscal year in dollars" data-autofocus></div>
+ <div class="under" id="approx">${S.revenue!=null?"≈ "+short(S.revenue):""}</div><div id="err"></div>${actions({hint:'<span class="kbd">Enter</span> to continue'})}`;
+function incUnder(){if(S.income==null)return S.revenue?"Revenue "+short(S.revenue):"";return "≈ "+short(S.income)+(S.revenue?` · ${(S.income/S.revenue*100).toFixed(1)}% pre-tax margin`:"");}
+function incNote(){if(S.income==null||!S.revenue)return"";if(S.income>=S.revenue)return note("err",`Pre-tax income can't be higher than revenue (${short(S.revenue)}). Check you've entered the bottom line.`);
+ const m=S.income/S.revenue;if(m>0.35)return note("warn",`That's a ${(m*100).toFixed(0)}% pre-tax margin, very high for construction. Worth a second look.`);
+ if(S.income<0)return note("info","A loss is fine. Add-backs on the next step often bring adjusted earnings positive.");return"";}
+R.income=()=>`<div class="q-kicker">The numbers</div><h2 class="q">What was net income before tax?</h2><p class="q-help">The bottom line on your statements, before corporate income tax. For a loss, start with a minus sign.</p>
+ <div class="money"><span class="cur">$</span><input id="money" inputmode="text" autocomplete="off" placeholder="650,000" value="${withCommas(S.income)}" aria-label="Net income before tax in dollars" data-autofocus></div>
+ <div class="under" id="approx">${incUnder()}</div><div id="err">${incNote()}</div>${actions({hint:'<span class="kbd">Enter</span> to continue'})}`;
+function bridge(){const e=ebitda(S),at=addTotal(S);const inc=Math.max(0,S.income||0);
+ const parts=[["Pre-tax income",inc,"rgba(243,239,231,.55)"]].concat(ADDS.map((a,i)=>[a[1],S.adds[a[0]]||0,ADD_COLORS[i]]));const tot=parts.reduce((t,p)=>t+p[1],0)||1;
+ const warn=e>0&&at/e>0.3?note("warn",`Add-backs are ${Math.round(at/e*100)}% of adjusted EBITDA. Buyers will ask for support on each one.`):"";
+ return `<div class="bridge-row"><span class="t">${short(S.income)} pre-tax + ${short(at)} add-backs</span><span><span class="t">Adjusted EBITDA&nbsp;&nbsp;</span><span class="v">${short(e)}</span></span></div>
+ <div class="stack">${parts.filter(p=>p[1]>0).map(p=>`<i style="width:${(p[1]/tot*100).toFixed(2)}%;background:${p[2]}"></i>`).join("")}</div>
+ <div class="legend"><span><i style="background:rgba(243,239,231,.55)"></i>Pre-tax income</span>${ADDS.map((a,i)=>S.adds[a[0]]?`<span><i style="background:${ADD_COLORS[i]}"></i>${["Owner pay","Personal","One-time","Interest","D&A"][i]}</span>`:"").join("")}</div>${warn}`;}
+R.adds=()=>`<div class="q-kicker">The numbers</div><h2 class="q">Now, the costs a new owner wouldn't carry.</h2><p class="q-help">Buyers pay for what the business earns for them, not what's left after tax planning. Leave blank anything that doesn't apply.</p>
+ <div class="adds">${ADDS.map((a,i)=>`<div class="add"><div><label for="add-${a[0]}"><i style="background:${ADD_COLORS[i]}"></i>${esc(a[1])}</label><small>${esc(a[2])}</small></div><div class="money sm"><span class="cur">$</span><input id="add-${a[0]}" data-add="${a[0]}" inputmode="numeric" autocomplete="off" placeholder="0" value="${withCommas(S.adds[a[0]])}" ${i===0?"data-autofocus":""}></div></div>`).join("")}</div>
+ <div class="bridge" id="bridge">${bridge()}</div>${actions()}`;
+R.gate=()=>{const L=S.lead;return `<div class="q-kicker">Your estimate is ready</div><h2 class="q">Where should I send your copy?</h2><p class="q-help">Your range appears on the next screen. Your details and answers come to me, Stephen, and are never shared or sold.</p>
+ <div class="locked" aria-hidden="true"><div class="blur">${(()=>{const v=valuation(S);return v&&v.e>0?m1(v.low)+" – "+m1(v.high):"$0.0M – $0.0M";})()}</div><span>${ICON.lock}One step away</span></div>
+ <form id="leadForm" novalidate><div class="fields">
+  <div class="field" id="f-first"><label for="first">First name</label><input id="first" autocomplete="given-name" value="${esc(L.first)}" data-autofocus><div class="msg"></div></div>
+  <div class="field" id="f-company"><label for="company">Company</label><input id="company" autocomplete="organization" value="${esc(L.company)}"><div class="msg"></div></div>
+  <div class="field" id="f-email"><label for="email">Work email</label><input id="email" type="email" autocomplete="email" value="${esc(L.email)}"><div class="msg"></div></div>
+  <div class="field" id="f-phone"><label for="phone">Phone <span style="color:var(--dim)">(optional)</span></label><input id="phone" type="tel" autocomplete="tel" value="${esc(L.phone)}"><div class="msg"></div></div>
+  <div class="field wide"><label for="timeline">When might you sell? <span style="color:var(--dim)">(optional)</span></label><select id="timeline"><option value="">Select…</option>${["Within 12 months","1–3 years","3–5 years","5+ years","Just benchmarking"].map(x=>`<option ${L.timeline===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="consent" ${L.consent?"checked":""}><span>Stephen can email me about my results and occasional insights for construction owners. I can unsubscribe any time.</span></label>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-act="back">← Back</button><button class="btn btn-primary btn-lg" type="submit">Show my value range <span class="arr">→</span></button></div></form>`;};
+
+function renderTool(animate){
+  const st=$("#stage");st.innerHTML=R[STEPS[S.step]]();
+  if(animate){st.classList.remove("anim");void st.offsetWidth;st.classList.add("anim");}
+  renderHead();wire(STEPS[S.step]);
+}
+function go(i,focus){
+  S.step=Math.max(0,Math.min(STEPS.length-1,i));renderTool(true);
+  const t=$("#tool").getBoundingClientRect();if(t.top<60||t.top>innerHeight*.45)scrollToId("tool");
+  if(focus!==false){const f=$("#stage [data-autofocus]");if(f)setTimeout(()=>f.focus({preventScroll:true}),80);}
+}
+const next=()=>go(S.step+1),back=()=>go(S.step-1);
+const err=m=>{const e=$("#err");if(e)e.innerHTML=note("err",m);};
+function tryNext(k){
+  if(k==="trade"&&!S.trade)return err('Choose the closest trade. Use "Other specialty trade" if nothing fits.');
+  if(Q[k]&&!S.a[k])return err("Choose one option to continue.");
+  if(k==="revenue"){if(!S.revenue)return err("Enter last year's revenue to continue.");if(S.revenue<100000)return err("That looks low for annual revenue. Enter the full dollar amount, e.g. 8,500,000.");}
+  if(k==="income"){if(S.income==null)return err("Enter pre-tax income. Use a minus sign for a loss.");if(S.income>=S.revenue)return;}
+  next();
+}
+function choose(k,b){S.a[k]=b.dataset.v;$("#stage").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-checked",x===b));renderHead();setTimeout(next,340);}
+function moneyInput(inp,onVal,allowNeg){
+  inp.addEventListener("input",()=>{const fromEnd=inp.value.length-inp.selectionStart;let n=parseMoney(inp.value);if(!allowNeg&&n!=null)n=Math.abs(n);
+    const neg=allowNeg&&/^\s*[-−]/.test(inp.value);inp.value=n==null?(neg?"-":""):withCommas(n);const p=Math.max(0,inp.value.length-fromEnd);inp.setSelectionRange(p,p);onVal(n);});
+}
+function wire(k){
+  const st=$("#stage");
+  st.querySelectorAll('[data-act="next"]').forEach(b=>b.addEventListener("click",()=>tryNext(k)));
+  st.querySelectorAll('[data-act="back"]').forEach(b=>b.addEventListener("click",back));
+  if(k==="trade"){const s=$("#tradeSearch");
+    s.addEventListener("input",()=>{S.tradeFilter=s.value;const pos=s.selectionStart;renderTool(false);const n=$("#tradeSearch");n.focus();n.setSelectionRange(pos,pos);});
+    st.querySelectorAll("[data-trade]").forEach(b=>b.addEventListener("click",()=>{S.trade=b.dataset.trade;S.tradeFilter="";st.querySelectorAll("[data-trade]").forEach(x=>x.setAttribute("aria-checked",x===b));setTimeout(next,280);}));}
+  if(Q[k])st.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>choose(k,b)));
+  if(k==="revenue"||k==="income"){const inp=$("#money");
+    moneyInput(inp,n=>{if(k==="revenue"){S.revenue=n;$("#approx").textContent=n!=null?"≈ "+short(n):"";$("#err").innerHTML="";}else{S.income=n;$("#approx").textContent=incUnder();$("#err").innerHTML=incNote();}renderHead();},k==="income");
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryNext(k);}});}
+  if(k==="adds"){const all=[...st.querySelectorAll("[data-add]")];all.forEach((inp,i)=>{moneyInput(inp,n=>{S.adds[inp.dataset.add]=n;$("#bridge").innerHTML=bridge();renderHead();},false);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(i<all.length-1)all[i+1].focus();else tryNext(k);}});});}
+  if(k==="gate"){$("#leadForm").addEventListener("submit",e=>{e.preventDefault();const L=S.lead;
+    L.first=$("#first").value.trim();L.company=$("#company").value.trim();L.email=$("#email").value.trim();L.phone=$("#phone").value.trim();L.timeline=$("#timeline").value;L.consent=$("#consent").checked;let ok=true;
+    const bad=(id,m)=>{const f=$("#f-"+id);f.classList.toggle("bad",!!m);f.querySelector(".msg").textContent=m||"";if(m&&ok){ok=false;$("#"+id).focus();}};
+    bad("first",L.first?"":"Add your first name.");bad("company",L.company?"":"Add your company name.");bad("email",/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(L.email)?"":"Enter an email like you@company.ca.");
+    if(ok){S.done=true;sendLead();renderDash();S.step=0;renderTool(false);$("#stage").innerHTML=`<div class="start"><div class="q-kicker">Done</div><h2 class="q">Your estimate is below.</h2><p class="q-help">You can change any answer and the dashboard updates.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="seeRes">View results <span class="arr">→</span></button><button class="btn btn-ghost" type="button" id="editAns">Edit answers</button></div></div>`;
+      $("#toolHead").innerHTML="";$("#seeRes").onclick=()=>scrollToId("results");$("#editAns").onclick=()=>go(3);setTimeout(()=>scrollToId("results"),60);}
+  });}
+}
+document.addEventListener("keydown",e=>{const k=STEPS[S.step];if(Q[k]&&/^[1-4]$/.test(e.key)&&!(e.target.matches&&e.target.matches("input,select,textarea"))){const b=$("#stage").querySelectorAll(".opt")[+e.key-1];if(b){e.preventDefault();choose(k,b);}}});
+
+/* ---------- Results dashboard ---------- */
+function renderDash(){
+  const yours=S.done;const st=yours?S:SAMPLE;const v=valuation(st);const d=$("#dash");
+  $("#resEyebrow").textContent=yours?"Your results":"Results dashboard";
+  $("#resTitle").textContent=yours?`${S.lead.first?S.lead.first+", here's":"Here's"} your opinion of value.`:"A clear range, and what moves it.";
+  $("#resLede").textContent=yours?"Based on your answers. Change any answer and this updates.":"Below is an illustrative example. Complete the questionnaire and it's replaced by your own estimate.";
+  const tag=yours?`<span class="tag yours"><i></i>Your estimate</span>`:`<span class="tag illus"><i></i>Illustrative example</span>`;
+  const company=yours?(S.lead.company||"Your company"):SAMPLE.company;
+  if(!v||v.e<=0){
+    d.innerHTML=`<div class="dash-top"><div class="dash-sub">${esc(company)}</div>${tag}</div><div class="dash-range" style="font-size:clamp(36px,5vw,60px)">Let's talk it through.</div>
+     <p class="dash-expl">Adjusted EBITDA comes out at ${short(v?v.e:null)}, so an earnings multiple doesn't describe your business well. Value here usually rests on equipment, contracts and the team. That's a conversation for an advisor.</p>
+     <div class="dash-actions"><a class="btn btn-primary" href="#" data-book target="_blank" rel="noopener">Book a call with me <span class="arr">→</span></a><a class="btn btn-ghost" href="https://www.linkedin.com/in/stephen-macculloch-412197200" target="_blank" rel="noopener">Connect on LinkedIn</a><button class="btn btn-ghost" type="button" data-edit="3">Edit numbers</button></div>`;
+    wireDash();return;}
+  const sLo=v.low*0.75,sHi=v.high*1.12,p=x=>((x-sLo)/(sHi-sLo)*100).toFixed(2);
+  const ticks=[.1,.3,.5,.7,.9].map(f=>sLo+(sHi-sLo)*f);
+  const rows=v.parts.concat([{k:"size",v:v.sz,locked:v.szLocked,ans:sizeLabel(v.e)}]);
+  const opps=(v.premium?[]:[{k:"premium",usd:Math.max(0,v.premMid-v.fixedMid)}]).concat(v.parts.concat(v.sz<0?[{k:"size",v:v.sz}]:[]).filter(x=>x.v<0).map(x=>({...x,usd:v.e*-x.v}))).filter(o=>o.usd>0).sort((a,b)=>b.usd-a.usd).slice(0,3);
+  const name=k=>k==="size"?"Company size":k==="premium"?"Unlock the premium tier":Q[k].short;
+  const fix=k=>k==="size"?"Under $500K of EBITDA, fewer buyers compete. Growing earnings is the first lever.":k==="premium"?"Owner-operated companies sell at 3–4x. A complete management team, revenue over $5.5M and a 15%+ margin together unlock a higher multiple.":Q[k].fix;
+  const upMax=Math.max(v.mid,v.fixedMid,v.premium?0:v.premMid)||1;
+  d.innerHTML=`
+   <div class="dash-top"><div class="dash-sub">${esc(company)} · ${esc(v.t[1])}</div>${tag}</div>
+   <div class="dash-range">${m1(v.low)} – ${m1(v.high)}</div>
+   <p class="dash-expl">Indicative enterprise value: ${v.lo.toFixed(1)}x to ${v.hi.toFixed(1)}x adjusted EBITDA of ${short(v.e)}. That's before debt, cash and working-capital adjustments at closing.</p>
+   <div class="rangebar" role="img" aria-label="Range ${m1(v.low)} to ${m1(v.high)}, midpoint ${m1(v.mid)}"><div class="fill" style="left:${p(v.low)}%;width:${(p(v.high)-p(v.low)).toFixed(2)}%"></div><div class="mid" style="left:${p(v.mid)}%"></div></div>
+   <div class="ticks">${ticks.map(x=>`<span style="left:${p(x)}%">${m1(x)}</span>`).join("")}</div>
+   <div class="kpis">
+    <div class="kpi"><div class="k">Midpoint</div><div class="v">${m1(v.mid)}</div><div class="s">Centre of the range</div></div>
+    <div class="kpi"><div class="k">Adjusted EBITDA</div><div class="v">${short(v.e)}</div><div class="s">${short(st.income)} + ${short(addTotal(st))} add-backs</div></div>
+    <div class="kpi"><div class="k">Multiple</div><div class="v">${v.lo.toFixed(1)}–${v.hi.toFixed(1)}x</div><div class="s">${v.premium?"Premium tier unlocked":"Owner-operated base 3–4x"}</div></div>
+    <div class="kpi"><div class="k">EBITDA margin</div><div class="v">${st.revenue?(v.e/st.revenue*100).toFixed(1)+"%":"—"}</div><div class="s">On ${short(st.revenue)} revenue</div></div>
+   </div>
+   <div class="dash-grid">
+    <div class="panel"><h3>Value drivers</h3><p class="sub">How each answer moves the multiple from the 3–4x owner-operated base, in turns of EBITDA.</p>
+     ${rows.map(r=>{const w=Math.min(50,Math.abs(r.v)*50);const c=r.v>0.05?"var(--good)":r.v<-0.05?"var(--drag)":"var(--dim)";
+      return `<div class="drow"><div><b>${name(r.k)}</b><small>${esc(r.ans)}${r.locked?` · <span style="color:var(--warn)">+${r.locked.toFixed(2)}x locked</span>`:""}</small></div><div class="dv" aria-hidden="true"><i style="left:${r.v>=0?50:50-w}%;width:${Math.max(w,1)}%;background:${c}"></i></div><div class="x" style="color:${c}">${r.v>0?"+":r.v<0?"−":""}${Math.abs(r.v).toFixed(2)}x</div></div>`;}).join("")}
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+     <div class="panel"><h3>Opportunities to improve</h3><p class="sub">Ranked by estimated effect on value.</p>
+      ${opps.length?opps.map(o=>`<div class="opp"><div class="h"><b>${name(o.k)}</b><span>+${short(o.usd)}</span></div><p>${esc(fix(o.k))}</p></div>`).join(""):`<div class="opp"><div class="h"><b>No major drags</b></div><p>None of the answers pull the multiple down. The next lever is scale.</p></div>`}
+      ${opps.length?`<div class="uplift" role="img" aria-label="Midpoint today ${m1(v.mid)}, with these fixed ${m1(v.fixedMid)}">
+       <div class="row"><span>Today</span><div class="bar"><i style="width:${(v.mid/upMax*100).toFixed(1)}%;background:rgba(243,239,231,.35)"></i></div><b>${m1(v.mid)}</b></div>
+       <div class="row"><span>Drags fixed</span><div class="bar"><i style="width:${(v.fixedMid/upMax*100).toFixed(1)}%;background:linear-gradient(90deg,rgba(61,123,255,.35),rgba(61,123,255,.7))"></i></div><b>${m1(v.fixedMid)}</b></div>
+       ${v.premium?"":`<div class="row"><span>Premium tier</span><div class="bar"><i style="width:${(v.premMid/upMax*100).toFixed(1)}%;background:linear-gradient(90deg,rgba(61,123,255,.5),var(--accent))"></i></div><b>${m1(v.premMid)}</b></div>`}</div>`:""}
+     </div>
+     <div class="panel"><h3>Assumptions</h3><p class="sub">Owner-operated companies sell at 3–4x. All three checks below unlock a higher multiple.</p><div class="assume">
+      <div><span>Owner-operated base</span><b>3.0–4.0x</b></div>
+      <div><span>Complete management team</span><b style="color:${v.g.mgmt?"var(--good)":"var(--drag)"}">${v.g.mgmt?"✓ Yes":"✗ No"}</b></div>
+      <div><span>Revenue over $5.5M</span><b style="color:${v.g.rev?"var(--good)":"var(--drag)"}">${v.g.rev?"✓":"✗"} ${short(st.revenue)}</b></div>
+      <div><span>Margin 15% or more</span><b style="color:${v.g.margin?"var(--good)":"var(--drag)"}">${v.g.margin?"✓":"✗"} ${(v.g.marginVal*100).toFixed(1)}%</b></div>
+      <div><span>Premium tier</span><b style="color:${v.premium?"var(--good)":"var(--warn)"}">${v.premium?"Unlocked":"Locked"}</b></div>
+      <div><span>Earnings basis</span><b>Last fiscal year</b></div>
+      <div><span>Debt and cash</span><b>Not included</b></div>
+     </div></div>
+    </div>
+   </div>
+   
+   <div class="dash-actions">${yours?`<a class="btn btn-primary" href="#" data-book target="_blank" rel="noopener">Book a call with me <span class="arr">→</span></a><a class="btn btn-ghost" href="https://www.linkedin.com/in/stephen-macculloch-412197200" target="_blank" rel="noopener">Connect on LinkedIn</a><button class="btn btn-ghost" type="button" data-edit="3">Edit numbers</button><button class="btn btn-ghost" type="button" data-edit="6">Edit value drivers</button><button class="btn btn-ghost" type="button" data-restart>Start over</button>`:`<button class="btn btn-primary" type="button" data-start>Get your own estimate <span class="arr">→</span></button>`}</div>
+   <p class="disclaimer">${yours?"An indicative opinion based on your answers, not a formal valuation.":"Illustrative figures for a fictional company. Not a valuation of any real business."} Multiples are general ranges for owner-operated and professionally managed trades businesses, not data from specific transactions.</p>`;
+  wireDash();
+}
+function wireDash(){
+  wireBooking();
+  const d=$("#dash");
+  d.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.edit)));
+  d.querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",startFlow));
+  const rs=d.querySelector("[data-restart]");if(rs)rs.addEventListener("click",()=>{S=fresh();renderDash();go(0);});
+  const f=$("#refineForm");if(f)f.addEventListener("submit",e=>{e.preventDefault();S.refined=true;renderDash();});
+}
+function startFlow(){if(S.step===0&&!S.done)go(1);else scrollToId("tool");}
+
+/* ---------- Page wiring ---------- */
+document.querySelectorAll("[data-scroll]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();scrollToId(a.dataset.scroll);}));
+document.querySelectorAll("nav [data-start], .hero [data-start]").forEach(b=>b.addEventListener("click",startFlow));
+
+function setupReveal(){
+  if(reduced()||!("IntersectionObserver" in window))return;
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove("pending");io.unobserve(en.target);}}),{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".reveal").forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add("pending");el.style.transitionDelay=(i%3)*70+"ms";io.observe(el);}});
+}
+
+/* ===== Your settings ===== */
+const PHOTO="stephen.jpg";      /* put your photo next to index.html with this name */
+const BOOKING_URL="https://calendar.app.google/HPMGR6GWBt89NzsdA";            /* paste your Google Calendar booking page link here */
+/* ========================== */
+function fillAvatars(){document.querySelectorAll("[data-avatar]").forEach(el=>{el.textContent="SM";if(!PHOTO)return;const img=new Image();img.alt="Stephen Macculloch";img.onload=()=>{el.textContent="";el.appendChild(img);};img.src=PHOTO;});}
+function wireBooking(){document.querySelectorAll("[data-book]").forEach(a=>{if(BOOKING_URL){a.href=BOOKING_URL;}else{a.style.display="none";}});}
+function sendLead(){
+  const v=valuation(S),L=S.lead,ans=k=>{const o=ansOf(S,k);return o?o[1]:"";};
+  const data={"form-name":"valuation-lead","bot-field":"",first_name:L.first,company:L.company,email:L.email,phone:L.phone,sell_timeline:L.timeline,email_ok:L.consent?"yes":"no",
+    trade:(tradeOf(S.trade)||[])[1]||"",revenue:S.revenue??"",pretax_income:S.income??"",addbacks_total:addTotal(S),adjusted_ebitda:v?v.e:"",
+    range_low:v?Math.round(v.low):"",range_high:v?Math.round(v.high):"",multiple:v?v.lo.toFixed(1)+"x-"+v.hi.toFixed(1)+"x":"",
+    years_operating:ans("years"),revenue_trend:ans("trend"),recurring_revenue:ans("recurring"),backlog:ans("backlog"),owner_dependence:ans("owner"),largest_customer:ans("conc"),management:ans("mgmt"),submitted_at:new Date().toISOString()};
+  try{fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(data).toString()}).catch(()=>{});}catch(e){}
+}
+function start(data){fillAvatars();
+  if(data&&typeof data.step==="number"&&data.a)S=Object.assign(fresh(),data);
+  renderPreview();renderFactors();renderTool(false);renderDash();wireBooking();setupReveal();
+}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
